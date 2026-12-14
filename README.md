@@ -1,12 +1,20 @@
-# AI Lead Triage CRM Router
+# AI Lead Triage & CRM v2
+
+### English sales workspace
+
+Use fictional records only. The API receives inquiry text for rule-based mock analysis. CRM changes are stored in IndexedDB on this origin in this browser profile. People using the same profile see the same data. There is no login, shared database or device sync. Clearing site data removes the workspace. Japanese retains the original analysis workflow.
+
+Open Leads to manage projects, assign owners, log notes and schedule follow-ups. Companies with leads require reassignment or lead removal before deletion. Filters follow you across Leads, Pipeline and Reports. Overview always shows the full workspace. Open value excludes Won and Lost and is grouped by currency. Conversion equals won divided by all selected leads. High includes urgent. Export CSV uses the current selection. All leads CSV ignores filters. JSON includes selected KPIs, stages and activities.
+
+Reset Demo clears the workspace. Load Sample Data replaces it with seven fictional opportunities. Both require confirmation.
 
 ### English walkthrough
 
 [Open the sample](https://ai-lead-triage-web.onrender.com/) · Mock provider · Rule-based sample, no AI inference or CRM delivery in this exercise.
 
-1. Load the fictional inquiry.
+1. Open AI Lead Triage and load the fictional inquiry.
 2. Select Analyze inquiry.
-3. Review priority, draft and JSON. Skip webhook delivery.
+3. Review priority, draft and JSON. Choose Review & Create Lead, enter a two-letter country code, edit the fields and save.
 
 Use fictional data only. On a cold start, wait for the service to wake up and retry once. No sign-up required.
 
@@ -38,7 +46,7 @@ Paste a customer inquiry (email, form message, or chat snippet). The app analyze
 | **suggestedReply** | Professional draft reply |
 | **confidence** | 0.80 |
 
-You can copy the JSON payload or send it to a webhook endpoint for CRM or automation tools.
+Copy JSON or review the lead before saving. External webhook submission is unavailable in the public interface.
 
 ---
 
@@ -91,7 +99,7 @@ Full-resolution captures (input + result): [docs/assets/](./docs/assets/)
 3. Backend runs **deterministic input validation** (required, min/max length).
 4. An **AI provider** interprets the text into structured fields (mock provider by default — no API key needed).
 5. Backend runs **deterministic output validation** (confidence threshold, company name, sensitive-data guard).
-6. Valid results are shown in the UI with JSON copy and optional webhook delivery.
+6. Valid results are shown in the UI with JSON copy and optional reviewed local lead creation.
 
 If validation fails, the app returns clear issues instead of silently passing bad data to sales systems.
 
@@ -109,7 +117,7 @@ flowchart LR
   Provider --> OpenAI[OpenAI Provider]
   Provider --> OutputVal[Deterministic Output Validation]
   OutputVal --> FE
-  FE -->|Copy JSON / Webhook| CRM[CRM or Automation]
+  FE -->|Reviewed save| CRM[Browser IndexedDB]
 ```
 
 **Stack**
@@ -117,7 +125,7 @@ flowchart LR
 - **Frontend:** Next.js 15, TypeScript, React 19
 - **Backend:** FastAPI, Python 3.12, Pydantic v2
 - **AI:** Pluggable provider interface (`mock` | `openai`)
-- **Database:** None in V1 — stateless by design
+- **Database:** IndexedDB in v2. No shared server database.
 
 ---
 

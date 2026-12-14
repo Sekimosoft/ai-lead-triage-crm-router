@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { sendWebhook, ApiError } from "@/lib/api";
+
 import { useLocale } from "@/lib/locale-context";
 import { formatMessage, getMessages, labelEnum } from "@/lib/i18n";
 import type { AnalyzeResponse } from "@/types";
@@ -28,10 +28,7 @@ function badgeColor(value: string): string {
 export function TriageResultPanel({ response }: TriageResultProps) {
   const { locale } = useLocale();
   const t = getMessages(locale);
-  const [webhookUrl, setWebhookUrl] = useState("");
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
-  const [webhookStatus, setWebhookStatus] = useState<string | null>(null);
-  const [webhookLoading, setWebhookLoading] = useState(false);
 
   const jsonPayload = response.webhookPayload
     ? JSON.stringify(response.webhookPayload, null, 2)
@@ -45,23 +42,6 @@ export function TriageResultPanel({ response }: TriageResultProps) {
       setTimeout(() => setCopyStatus(null), 2000);
     } catch {
       setCopyStatus(t.copyFailed);
-    }
-  }
-
-  async function handleWebhookSend() {
-    if (!webhookUrl.trim() || !response.webhookPayload) return;
-
-    setWebhookLoading(true);
-    setWebhookStatus(null);
-
-    try {
-      const result = await sendWebhook(webhookUrl.trim(), response.webhookPayload, locale);
-      setWebhookStatus(result.message);
-    } catch (err) {
-      const message = err instanceof ApiError ? err.message : t.errWebhookFailed;
-      setWebhookStatus(message);
-    } finally {
-      setWebhookLoading(false);
     }
   }
 
@@ -181,34 +161,7 @@ export function TriageResultPanel({ response }: TriageResultProps) {
         <pre style={preStyle}>{jsonPayload}</pre>
       </div>
 
-      <div style={{ minWidth: 0, maxWidth: "100%" }}>
-        <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>{t.sendWebhook}</h3>
-        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", minWidth: 0 }}>
-          <input
-            type="url"
-            value={webhookUrl}
-            onChange={(e) => setWebhookUrl(e.target.value)}
-            placeholder={t.webhookPlaceholder}
-            style={inputStyle}
-          />
-          <button
-            type="button"
-            onClick={handleWebhookSend}
-            disabled={webhookLoading || !webhookUrl.trim()}
-            style={{
-              ...buttonStyle,
-              opacity: webhookLoading || !webhookUrl.trim() ? 0.6 : 1,
-            }}
-          >
-            {webhookLoading ? t.sending : t.sendWebhookButton}
-          </button>
-        </div>
-        {webhookStatus && (
-          <p style={{ color: colors.muted, fontSize: "0.875rem", marginTop: "0.5rem" }}>
-            {webhookStatus}
-          </p>
-        )}
-      </div>
+
     </div>
   );
 }
@@ -256,18 +209,7 @@ const preStyle: React.CSSProperties = {
   ...wrapText,
 };
 
-const inputStyle: React.CSSProperties = {
-  flex: "1 1 12rem",
-  minWidth: 0,
-  width: "100%",
-  maxWidth: "100%",
-  padding: "0.625rem 0.875rem",
-  borderRadius: 8,
-  border: `1px solid ${colors.border}`,
-  background: colors.surfaceAlt,
-  color: colors.text,
-  boxSizing: "border-box",
-};
+
 
 const buttonStyle: React.CSSProperties = {
   padding: "0.625rem 1rem",

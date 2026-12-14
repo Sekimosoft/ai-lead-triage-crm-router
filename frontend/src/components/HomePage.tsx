@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Workspace } from "./Workspace";
 import { InquiryForm } from "@/components/InquiryForm";
 import { TriageResultPanel } from "@/components/TriageResultPanel";
 import { LanguageToggle } from "@/components/LanguageToggle";
@@ -16,6 +17,49 @@ export function HomePage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const [version, setVersion] = useState(0);
+  const analysis = (
+    <div
+      style={{ display: "grid", gap: "1.5rem", minWidth: 0, maxWidth: "100%" }}
+    >
+      <section style={layout.card}>
+        <h2 style={{ margin: "0 0 1rem", fontSize: "1.125rem" }}>
+          {t.sectionPasteInquiry}
+        </h2>
+        <fieldset
+          disabled={loading}
+          style={{ margin: 0, padding: 0, border: 0, minWidth: 0 }}
+        >
+          <InquiryForm
+            key={version}
+            onResult={setResponse}
+            onError={setError}
+            onLoading={setLoading}
+          />
+        </fieldset>
+        {loading && (
+          <p
+            style={{ color: colors.muted, marginTop: "1rem", marginBottom: 0 }}
+          >
+            {t.analyzing}
+          </p>
+        )}
+        {error && (
+          <p
+            style={{ color: colors.danger, marginTop: "1rem", marginBottom: 0 }}
+          >
+            {error}
+          </p>
+        )}
+      </section>
+
+      {response && (
+        <section style={layout.card}>
+          <TriageResultPanel response={response} />
+        </section>
+      )}
+    </div>
+  );
   return (
     <main style={layout.page}>
       <div style={layout.container}>
@@ -42,58 +86,60 @@ export function HomePage() {
             </p>
             <LanguageToggle />
           </div>
-          <h1 style={{ margin: "0 0 0.75rem", fontSize: "clamp(1.75rem, 4vw, 2.25rem)" }}>
-            {t.title}
+          <h1
+            style={{
+              margin: "0 0 0.75rem",
+              fontSize: "clamp(1.75rem, 4vw, 2.25rem)",
+            }}
+          >
+            {locale === "en" ? "AI Lead Triage & CRM" : t.title}
           </h1>
-          <p style={{ color: colors.muted, margin: 0, maxWidth: 640, lineHeight: 1.6 }}>
-            {t.description}
+          <p
+            style={{
+              color: colors.muted,
+              margin: 0,
+              maxWidth: 640,
+              lineHeight: 1.6,
+            }}
+          >
+            {locale === "en"
+              ? "Review inquiries, manage opportunities and plan your next follow-up."
+              : t.description}
           </p>
         </header>
-        {locale === "en" && (
-          <aside className="demoGuide" aria-label="Sample instructions">
-            <strong>Mock provider · Rule-based sample, no AI inference or CRM delivery in this exercise.</strong>
-            <p>Try it in 3 steps · No sign-up required</p>
-            <ol><li>Load the fictional inquiry.</li><li>Select Analyze inquiry.</li><li>Review priority, draft and JSON. Skip webhook delivery.</li></ol>
-            <div role="status">{loading ? "Working… The sample service may take a minute to start." : error ? "If the service is starting, wait a moment and retry." : "Use fictional data only."}</div>
-          </aside>
+        {locale === "en" ? (
+          <Workspace
+            response={response}
+            reset={() => {
+              setResponse(null);
+              setError("");
+              setVersion((v) => v + 1);
+            }}
+          >
+            {analysis}
+          </Workspace>
+        ) : (
+          analysis
         )}
-
-        <div style={{ display: "grid", gap: "1.5rem", minWidth: 0, maxWidth: "100%" }}>
-          <section style={layout.card}>
-            <h2 style={{ margin: "0 0 1rem", fontSize: "1.125rem" }}>{t.sectionPasteInquiry}</h2>
-            <fieldset disabled={loading} style={{ margin: 0, padding: 0, border: 0, minWidth: 0 }}>
-            <InquiryForm
-              onResult={setResponse}
-              onError={setError}
-              onLoading={setLoading}
-            />
-            </fieldset>
-            {loading && (
-              <p style={{ color: colors.muted, marginTop: "1rem", marginBottom: 0 }}>
-                {t.analyzing}
-              </p>
-            )}
-            {error && (
-              <p style={{ color: colors.danger, marginTop: "1rem", marginBottom: 0 }}>{error}</p>
-            )}
-          </section>
-
-          {response && (
-            <section style={layout.card}>
-              <TriageResultPanel response={response} />
-            </section>
-          )}
-        </div>
-
         {locale === "en" && (
           <nav className="demoLinks" aria-label="Project resources">
             <span>Technology Stack · Next.js, TypeScript, Python, FastAPI</span>
-            <a href="https://github.com/Sekimosoft/ai-lead-triage-crm-router">GitHub</a>
+            <a href="https://github.com/Sekimosoft/ai-lead-triage-crm-router">
+              GitHub
+            </a>
             <a href="https://sekimosoft.com/">Back to Sekimosoft</a>
-            <a href="https://sekimosoft.com/contact/project">Discuss Your Project</a>
+            <a href="https://sekimosoft.com/contact/project">
+              Discuss Your Project
+            </a>
           </nav>
         )}
-        <footer style={{ marginTop: "2.5rem", color: colors.muted, fontSize: "0.875rem" }}>
+        <footer
+          style={{
+            marginTop: "2.5rem",
+            color: colors.muted,
+            fontSize: "0.875rem",
+          }}
+        >
           {t.footer}
         </footer>
       </div>
