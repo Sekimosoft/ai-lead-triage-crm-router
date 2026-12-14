@@ -49,7 +49,7 @@ const en: Messages = {
   brand: "Sekimosoft · Portfolio Demo",
   title: "AI Lead Triage CRM Router",
   description:
-    "Turn messy inbound inquiries into structured sales-ready data — company, priority, recommended action, and a draft reply — in seconds.",
+    "Sort incoming requests before a sales call. Review the proposed priority and draft response before taking action.",
   sectionPasteInquiry: "1. Paste inquiry",
   customerInquiry: "Customer inquiry",
   placeholder: "Paste a sample sales or support inquiry. Do not use real customer data.",
@@ -149,8 +149,8 @@ export function formatMessage(template: string, vars: Record<string, string | nu
 }
 
 export const SAMPLE_INQUIRY_EN =
-  "Hello, we are from Northwind Analytics, a mid-size team of about 50 employees. " +
-  "We are evaluating CRM tools and would like a product demo plus pricing for 80 seats this week.";
+  "Hello, we are from Northwind Analytics, a software company with 80 employees. " +
+  "Could you arrange a CRM demo this week and send pricing for 80 seats? We need to compare proposals by Friday.";
 
 export const SAMPLE_INQUIRY_JA =
   "当社は従業員25名の山田会計事務所です。月300件ほどの問い合わせを担当者が手作業で振り分けています。" +

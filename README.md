@@ -1,5 +1,15 @@
 # AI Lead Triage CRM Router
 
+### English walkthrough
+
+[Open the sample](https://ai-lead-triage-web.onrender.com/) · Mock provider · Rule-based sample, no AI inference or CRM delivery in this exercise.
+
+1. Load the fictional inquiry.
+2. Select Analyze inquiry.
+3. Review priority, draft and JSON. Skip webhook delivery.
+
+Use fictional data only. On a cold start, wait for the service to wake up and retry once. No sign-up required.
+
 **Turn inbound inquiries into structured sales-ready data — in seconds.**
 
 A portfolio demo by [Sekimosoft](https://sekimosoft.com) from the BizDXAI platform.

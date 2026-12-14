@@ -11,7 +11,7 @@ const MIN_LENGTH = 20;
 const MAX_LENGTH = 5000;
 
 interface InquiryFormProps {
-  onResult: (response: AnalyzeResponse) => void;
+  onResult: (response: AnalyzeResponse | null) => void;
   onError: (message: string) => void;
   onLoading: (loading: boolean) => void;
 }
@@ -36,6 +36,7 @@ export function InquiryForm({ onResult, onError, onLoading }: InquiryFormProps) 
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    onResult(null);
     const issue = validateLocally(text);
     if (issue) {
       setLocalError(issue);
@@ -67,6 +68,8 @@ export function InquiryForm({ onResult, onError, onLoading }: InquiryFormProps) 
           id="inquiry"
           value={text}
           onChange={(e) => {
+            onResult(null);
+            onError("");
             setText(e.target.value);
             if (localError) setLocalError(null);
           }}
@@ -82,7 +85,7 @@ export function InquiryForm({ onResult, onError, onLoading }: InquiryFormProps) 
         </span>
         <button
           type="button"
-          onClick={() => setText(getSampleInquiry(locale))}
+          onClick={() => { onResult(null); onError(""); setLocalError(null); setText(getSampleInquiry(locale)); }}
           style={secondaryButtonStyle}
         >
           {t.loadSample}
