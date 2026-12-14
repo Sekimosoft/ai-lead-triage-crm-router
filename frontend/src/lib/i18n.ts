@@ -149,7 +149,7 @@ export function formatMessage(template: string, vars: Record<string, string | nu
 }
 
 export const SAMPLE_INQUIRY_EN =
-  "Hello, we are from Northwind Analytics, a software company with 80 employees. " +
+  "Hello, we are from Northwind Analytics, a mid-size software company with 80 employees. " +
   "Could you arrange a CRM demo this week and send pricing for 80 seats? We need to compare proposals by Friday.";
 
 export const SAMPLE_INQUIRY_JA =
