@@ -159,7 +159,8 @@ const messages: Record<string,string> = {
   "Succeeded": "成功",
   "Copy": "コピー",
   "Already imported": "取込済み",
-  "unscheduled": "未定"
+  "unscheduled": "未定",
+  "Sample loaded": "サンプルを読み込みました"
 };
 export function translate(text:string):string{
  const key=text.trim().replace(/\s+/g," ");

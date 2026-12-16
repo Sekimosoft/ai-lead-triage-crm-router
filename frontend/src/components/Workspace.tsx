@@ -1,4 +1,5 @@
 "use client";
+import {useLocale} from "@/lib/locale-context";
 import {useCopy} from "@/lib/workspace-ja";
 import {
   useState,
@@ -129,6 +130,7 @@ export function Workspace({
   reset: () => void;
 }) {
   const tr=useCopy();
+  const {locale}=useLocale();
   const [db, setDb] = useState<Store>();
   const [error, setError] = useState("");
   const [tab, setTab] = useState<Tab>("Overview");
@@ -153,6 +155,23 @@ export function Workspace({
   const data = db ?? empty();
   const company = (id: string) =>
     data.customers.find((c) => c.customer_id === id);
+  // Display only seeded content in translation. Never rewrite input, storage or exports.
+  const sampleIds = new Set(data.activities.filter(a => a.activity_type === "Sample loaded").map(a => a.lead_id));
+  const sampleTitles: Record<string,string> = {
+    "Sales dashboard":"営業ダッシュボード","Invoice extraction":"請求書の抽出",
+    "CRM migration":"CRM移行","Partner portal":"提携先ポータル","Inventory sync":"在庫同期",
+    "Booking system":"予約システム","Lead routing":"見込み客の振り分け",
+  };
+  function titleOf(lead?:Lead) {
+    if (!lead) return "";
+    return locale === "ja" && sampleIds.has(lead.lead_id) && Object.prototype.hasOwnProperty.call(sampleTitles, lead.project_type)
+      ? sampleTitles[lead.project_type] : lead.project_type;
+  }
+  function summaryOf(lead:Lead){
+    const name = company(lead.customer_id)?.company_name;
+    return locale === "ja" && sampleIds.has(lead.lead_id) && name && lead.project_summary === "Fictional project for " + name
+      ? name + "の架空の開発案件です。" : lead.project_summary;
+  }
   const current = data.leads.find((l) => l.lead_id === selected);
   const draft = mode === "review" ? response?.result : null;
   const active = tab === "Overview" ? initial : filter;
@@ -169,6 +188,7 @@ export function Workspace({
           c?.contact_name,
           l.project_type,
           l.project_summary,
+          titleOf(l), summaryOf(l),
           l.assigned_to,
         ]
           .join(" ")
@@ -355,12 +375,12 @@ export function Workspace({
       events.map((a) => (
         <article key={a.activity_id}>
           <small>
-            {new Date(a.created_at).toLocaleString("en-US")} · {tr(a.activity_type)}
+            {new Date(a.created_at).toLocaleString(locale === "ja" ? "ja-JP" : "en-US")} · {tr(a.activity_type)}
           </small>
-          <p>{["Status changed","Sample loaded"].includes(a.activity_type) ? a.note.split(" → ").map(tr).join(" → ") : a.note}</p>
+          <p>{["Status changed","Sample loaded","Lead edited","Lead created","Triage reviewed"].includes(a.activity_type) ? a.note.split(" → ").map(tr).join(" → ") : a.note}</p>
           {!id && (
             <button onClick={() => go("Leads", a.lead_id)}>
-              {data.leads.find((l) => l.lead_id === a.lead_id)?.project_type}
+              {titleOf(data.leads.find((l) => l.lead_id === a.lead_id))}
             </button>
           )}
         </article>
@@ -403,7 +423,7 @@ export function Workspace({
       {db && tab !== "AI Lead Triage" && (
         <fieldset disabled={busy}>
           <div className="tools">
-            <h2>{current ? current.project_type : tr(tab)}</h2>
+            <h2>{current ? titleOf(current) : tr(tab)}</h2>
             {!current && ["Leads", "Overview", "Pipeline"].includes(tab) && (
               <button className="primary" onClick={() => open("lead")}>
                 {tr("Create Lead")} </button>
@@ -498,7 +518,7 @@ export function Workspace({
                     onClick={() => go("Leads", l.lead_id)}
                   >
                     <span>
-                      <b>{l.project_type}</b>
+                      <b>{titleOf(l)}</b>
                       <small>
                         {company(l.customer_id)?.company_name} ·{" "}
                         {company(l.customer_id)?.country_code}
@@ -554,7 +574,7 @@ export function Workspace({
                   {company(current.customer_id)?.email} ·{" "}
                   {company(current.customer_id)?.country_code}
                 </p>
-                <p>{current.project_summary}</p>
+                <p>{summaryOf(current)}</p>
                 <p>
                   {money({ [current.currency]: current.estimated_value })} ·{" "}
                   {tr(current.priority)} {tr("priority ·")}{" "}
@@ -669,7 +689,7 @@ export function Workspace({
                           key={l.lead_id}
                           onClick={() => go("Leads", l.lead_id)}
                         >
-                          {l.project_type} →
+                          {titleOf(l)} →
                         </button>
                       ))}
                     </div>

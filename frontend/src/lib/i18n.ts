@@ -91,8 +91,8 @@ const en: Messages = {
 };
 
 const ja: Messages = {
-  brand: "Sekimosoft · Portfolio Demo",
-  title: "AI Lead Triage CRM Router",
+  brand: "Sekimosoft・業務デモ",
+  title: "AI問い合わせ分類・顧客管理",
   description:
     "受け付けた問い合わせ文を、会社名・優先度・推奨アクション・返信草案を含む営業・CRM向けの構造化データへ数秒で変換します。",
   sectionPasteInquiry: "1. 問い合わせ文を貼り付け",
