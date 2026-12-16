@@ -1,4 +1,5 @@
 "use client";
+import {useCopy} from "@/lib/workspace-ja";
 import {
   useState,
   useEffect,
@@ -55,10 +56,10 @@ function download(name: string, content: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
-function options(values: readonly string[]) {
+function options(tr:(v:string)=>string,values: readonly string[]) {
   return values.map((v) => (
     <option key={v} value={v}>
-      {v}
+      {tr(v)}
     </option>
   ));
 }
@@ -69,11 +70,11 @@ function CompanyFields({
   customer?: Customer;
   name?: string;
 }) {
+  const tr=useCopy();
   return (
     <>
       <label>
-        Company name
-        <input
+        {tr("Company name")} <input
           name="company_name"
           defaultValue={customer?.company_name ?? name}
           required
@@ -82,16 +83,14 @@ function CompanyFields({
         />
       </label>
       <label>
-        Contact name
-        <input
+        {tr("Contact name")} <input
           name="contact_name"
           defaultValue={customer?.contact_name}
           maxLength={100}
         />
       </label>
       <label>
-        Email
-        <input
+        {tr("Email")} <input
           type="email"
           name="email"
           defaultValue={customer?.email}
@@ -100,12 +99,11 @@ function CompanyFields({
         />
       </label>
       <label>
-        Country / Region code
-        <input
+        {tr("Country / Region code")} <input
           name="country_code"
           placeholder="US"
           pattern="[A-Za-z]{2}"
-          title="Two letters, e.g. GB"
+          title={tr("Two letters, e.g. GB")}
           maxLength={2}
           defaultValue={customer?.country_code}
           required
@@ -130,6 +128,7 @@ export function Workspace({
   response: AnalyzeResponse | null;
   reset: () => void;
 }) {
+  const tr=useCopy();
   const [db, setDb] = useState<Store>();
   const [error, setError] = useState("");
   const [tab, setTab] = useState<Tab>("Overview");
@@ -295,20 +294,18 @@ export function Workspace({
       <div className="metrics">
         {Object.entries(metrics(rows)).map(([key, value]) => (
           <div key={key}>
-            <small>{key}</small>
+            <small>{tr(key)}</small>
             <strong>{typeof value === "object" ? money(value) : value}</strong>
           </div>
         ))}
       </div>
       <small>
-        Open value by currency · High includes urgent · Conversion = won / total
-        leads
-      </small>
+        {tr("Open value by currency · High includes urgent · Conversion = won / total leads")} </small>
     </>
   );
   const pipeline = (
     <section>
-      <h3>Pipeline Summary</h3>
+      <h3>{tr("Pipeline Summary")}</h3>
       {summary(rows).map((s) => (
         <button
           className="stage"
@@ -318,7 +315,7 @@ export function Workspace({
             go("Leads");
           }}
         >
-          <span>{s.status}</span>
+          <span>{tr(s.status)}</span>
           <span className="track">
             <i style={{ width: (100 * s.count) / (rows.length || 1) + "%" }} />
           </span>
@@ -334,22 +331,21 @@ export function Workspace({
         disabled={!rows.length}
         onClick={() => download("leads.csv", csv(report(data, rows).leads))}
       >
-        Export CSV ({rows.length})
+        {tr("Export CSV (")}{rows.length})
       </button>
       <button
         onClick={() =>
           download("pipeline.json", JSON.stringify(report(data, rows), null, 2))
         }
       >
-        Export JSON
-      </button>
+        {tr("Export JSON")} </button>
       <button
         disabled={!data.leads.length}
         onClick={() =>
           download("all-leads.csv", csv(report(data, data.leads).leads))
         }
       >
-        All leads CSV ({data.leads.length})
+        {tr("All leads CSV (")}{data.leads.length})
       </button>
     </div>
   );
@@ -359,9 +355,9 @@ export function Workspace({
       events.map((a) => (
         <article key={a.activity_id}>
           <small>
-            {new Date(a.created_at).toLocaleString("en-US")} · {a.activity_type}
+            {new Date(a.created_at).toLocaleString("en-US")} · {tr(a.activity_type)}
           </small>
-          <p>{a.note}</p>
+          <p>{["Status changed","Sample loaded"].includes(a.activity_type) ? a.note.split(" → ").map(tr).join(" → ") : a.note}</p>
           {!id && (
             <button onClick={() => go("Leads", a.lead_id)}>
               {data.leads.find((l) => l.lead_id === a.lead_id)?.project_type}
@@ -370,32 +366,28 @@ export function Workspace({
         </article>
       ))
     ) : (
-      <p>No activities yet.</p>
+      <p>{tr("No activities yet.")}</p>
     );
   }
   return (
     <div className="crm">
-      <nav aria-label="Workspace">
+      <nav aria-label={tr("Workspace")}>
         {tabs.map((t) => (
           <button
             key={t}
             aria-current={tab === t ? "page" : undefined}
             onClick={() => go(t)}
           >
-            {t}
+            {tr(t)}
           </button>
         ))}
       </nav>
       <div className="notice">
-        Mock Provider · Synthetic Data · Browser-local Storage
-        <br />
+        {tr("Mock Provider · Synthetic Data · Browser-local Storage")} <br />
         <small>
-          Use fictional data only. Analysis sends inquiry text to the demo API.
-          IndexedDB is shared within this browser profile only. No server
-          database or cross-device sync.
-        </small>
+          {tr("Use fictional data only. Analysis sends inquiry text to the demo API. IndexedDB is shared within this browser profile only. No server database or cross-device sync.")} </small>
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{tr(error)}</p>}
       <div hidden={tab !== "AI Lead Triage"}>
         {children}
         {response?.success && response.result && (
@@ -404,40 +396,34 @@ export function Workspace({
             disabled={!db}
             onClick={() => open("review")}
           >
-            Review &amp; Create Lead
-          </button>
+            {tr("Review & Create Lead")} </button>
         )}
       </div>
-      {!db && !error && <p>Opening workspace…</p>}
+      {!db && !error && <p>{tr("Opening workspace…")}</p>}
       {db && tab !== "AI Lead Triage" && (
         <fieldset disabled={busy}>
           <div className="tools">
-            <h2>{current ? current.project_type : tab}</h2>
+            <h2>{current ? current.project_type : tr(tab)}</h2>
             {!current && ["Leads", "Overview", "Pipeline"].includes(tab) && (
               <button className="primary" onClick={() => open("lead")}>
-                Create Lead
-              </button>
+                {tr("Create Lead")} </button>
             )}
             {tab === "Companies" && (
               <button className="primary" onClick={() => open("company")}>
-                Create Company
-              </button>
+                {tr("Create Company")} </button>
             )}
           </div>
           {tab === "Overview" && (
             <>
               <section className="start">
-                <h3>Try it in 3 steps</h3>
+                <h3>{tr("Try it in 3 steps")}</h3>
                 <p>
-                  1. Analyze a sample inquiry. &nbsp; 2. Review and save a lead.
-                  &nbsp; 3. Qualify it and export your pipeline.
-                </p>
+                  {tr("1. Analyze a sample inquiry. 2. Review and save a lead. 3. Qualify it and export your pipeline.")} </p>
                 <button
                   className="primary"
                   onClick={() => go("AI Lead Triage")}
                 >
-                  Analyze Inquiry →
-                </button>
+                  {tr("Analyze Inquiry →")} </button>
               </section>
               {kpis}
               {pipeline}
@@ -447,11 +433,10 @@ export function Workspace({
             <>
               <div className="tools filters">
                 <label>
-                  Search
-                  <input
+                  {tr("Search")} <input
                     type="search"
                     value={filter.search}
-                    placeholder="Company, lead, owner…"
+                    placeholder={tr("Company, lead, owner…")}
                     onChange={(e) =>
                       setFilter({ ...filter, search: e.target.value })
                     }
@@ -460,15 +445,15 @@ export function Workspace({
                 {(["status", "priority", "country", "order"] as const).map(
                   (key, i) => (
                     <label key={key}>
-                      {["Status", "Priority", "Country / Region", "Sort by"][i]}
+                      {tr(["Status", "Priority", "Country / Region", "Sort by"][i])}
                       <select
                         value={filter[key]}
                         onChange={(e) =>
                           setFilter({ ...filter, [key]: e.target.value })
                         }
                       >
-                        {key !== "order" && <option value="">All</option>}
-                        {options(
+                        {key !== "order" && <option value="">{tr("All")}</option>}
+                        {options(tr,
                           [
                             stages,
                             priorities,
@@ -491,12 +476,10 @@ export function Workspace({
                   ),
                 )}
                 <button onClick={() => setFilter(initial)}>
-                  Clear filters
-                </button>
+                  {tr("Clear filters")} </button>
               </div>
               <p>
-                {rows.length} of {data.leads.length} leads
-              </p>
+                {rows.length} {tr("of")} {data.leads.length} {tr("leads")} </p>
               {tab !== "Leads" && (
                 <>
                   {kpis}
@@ -505,7 +488,7 @@ export function Workspace({
               )}
               {exports}
               {!rows.length && (
-                <p>No leads to show. Clear filters or create a lead.</p>
+                <p>{tr("No leads to show. Clear filters or create a lead.")}</p>
               )}
               {tab !== "Reports" &&
                 rows.map((l) => (
@@ -522,8 +505,8 @@ export function Workspace({
                       </small>
                     </span>
                     <span>
-                      {l.assigned_to || "Unassigned"}
-                      <small>{l.next_follow_up || "No date"}</small>
+                      {l.assigned_to || tr("Unassigned")}
+                      <small>{l.next_follow_up || tr("No date")}</small>
                     </span>
                     <span>{money({ [l.currency]: l.estimated_value })}</span>
                     <span
@@ -531,9 +514,9 @@ export function Workspace({
                         ["high", "urgent"].includes(l.priority) ? "hot" : ""
                       }
                     >
-                      {l.priority}
+                      {tr(l.priority)}
                     </span>
-                    <b>{l.status}</b>
+                    <b>{tr(l.status)}</b>
                   </button>
                 ))}
             </>
@@ -541,14 +524,13 @@ export function Workspace({
           {current && (
             <>
               <div className="tools">
-                <button onClick={() => go("Leads")}>← Leads</button>
+                <button onClick={() => go("Leads")}>{tr("← Leads")}</button>
                 <button onClick={() => open("lead", current.customer_id)}>
-                  Edit Lead
-                </button>
+                  {tr("Edit Lead")} </button>
                 <button
                   className="warn"
                   onClick={() => {
-                    if (confirm("Delete this lead and its activity history?"))
+                    if (confirm(tr("Delete this lead and its activity history?")))
                       save(
                         {
                           leads: data.leads.filter((l) => l !== current),
@@ -560,13 +542,12 @@ export function Workspace({
                       );
                   }}
                 >
-                  Delete Lead
-                </button>
+                  {tr("Delete Lead")} </button>
               </div>
               <section>
                 <h3>
                   {company(current.customer_id)?.company_name} ·{" "}
-                  {current.status}
+                  {tr(current.status)}
                 </h3>
                 <p>
                   {company(current.customer_id)?.contact_name}{" "}
@@ -576,9 +557,9 @@ export function Workspace({
                 <p>{current.project_summary}</p>
                 <p>
                   {money({ [current.currency]: current.estimated_value })} ·{" "}
-                  {current.priority} priority ·{" "}
-                  {current.assigned_to || "Unassigned"} · Follow-up{" "}
-                  {current.next_follow_up || "unscheduled"}
+                  {tr(current.priority)} {tr("priority ·")}{" "}
+                  {current.assigned_to || tr("Unassigned")} {tr("· Follow-up")}{" "}
+                  {current.next_follow_up || tr("unscheduled")}
                 </p>
                 <form
                   key={current.status}
@@ -601,15 +582,14 @@ export function Workspace({
                   }}
                 >
                   <label>
-                    Status
-                    <select name="stage" defaultValue={current.status}>
-                      {options(stages)}
+                    {tr("Status")} <select name="stage" defaultValue={current.status}>
+                      {options(tr,stages)}
                     </select>
                   </label>
-                  <button>Update Status</button>
+                  <button>{tr("Update Status")}</button>
                 </form>
               </section>
-              <h3>Activity history</h3>
+              <h3>{tr("Activity history")}</h3>
               <form
                 className="tools"
                 key={current.updated_at}
@@ -630,14 +610,12 @@ export function Workspace({
                 }}
               >
                 <label>
-                  Activity type
-                  <select name="kind">
-                    {options(["Note", "Call", "Meeting", "Email"])}
+                  {tr("Activity type")} <select name="kind">
+                    {options(tr,["Note", "Call", "Meeting", "Email"])}
                   </select>
                 </label>
                 <label>
-                  Note
-                  <input
+                  {tr("Note")} <input
                     name="note"
                     required
                     pattern=".*\S.*"
@@ -645,14 +623,13 @@ export function Workspace({
                   />
                 </label>
                 <label>
-                  Next follow-up
-                  <input
+                  {tr("Next follow-up")} <input
                     name="follow"
                     type="date"
                     defaultValue={current.next_follow_up}
                   />
                 </label>
-                <button>Add Activity</button>
+                <button>{tr("Add Activity")}</button>
               </form>
               {history(selected)}
             </>
@@ -660,7 +637,7 @@ export function Workspace({
           {tab === "Activities" && history()}
           {tab === "Companies" && (
             <>
-              {!data.customers.length && <p>No companies yet.</p>}
+              {!data.customers.length && <p>{tr("No companies yet.")}</p>}
               {data.customers.map((c) => {
                 const linked = data.leads.filter(
                   (l) => l.customer_id === c.customer_id,
@@ -675,20 +652,18 @@ export function Workspace({
                     </p>
                     <div className="tools">
                       <button onClick={() => open("company", c.customer_id)}>
-                        Edit Company
-                      </button>
+                        {tr("Edit Company")} </button>
                       <button
                         disabled={!!linked.length}
                         className="warn"
                         onClick={() => {
-                          if (confirm("Delete this company?"))
+                          if (confirm(tr("Delete this company?")))
                             save({
                               customers: data.customers.filter((x) => x !== c),
                             });
                         }}
                       >
-                        Delete Company
-                      </button>
+                        {tr("Delete Company")} </button>
                       {linked.map((l) => (
                         <button
                           key={l.lead_id}
@@ -700,8 +675,7 @@ export function Workspace({
                     </div>
                     {!!linked.length && (
                       <small>
-                        Reassign or remove linked leads before deleting.
-                      </small>
+                        {tr("Reassign or remove linked leads before deleting.")} </small>
                     )}
                   </article>
                 );
@@ -716,9 +690,9 @@ export function Workspace({
                   onClick={() => {
                     if (
                       confirm(
-                        sample
+                        tr(sample
                           ? "Replace this browser’s CRM data with fictional samples?"
-                          : "Clear this browser’s CRM data and inquiry?",
+                          : "Clear this browser’s CRM data and inquiry?"),
                       )
                     )
                       save(sample ? samples() : empty(), () => {
@@ -727,7 +701,7 @@ export function Workspace({
                       });
                   }}
                 >
-                  {sample ? "Load Sample Data" : "Reset Demo"}
+                  {tr(sample ? "Load Sample Data" : "Reset Demo")}
                 </button>
               ))}
             </div>
@@ -738,7 +712,7 @@ export function Workspace({
         <dialog ref={dialog} onCancel={() => setMode(null)}>
           <form onSubmit={submit}>
             <h2>
-              {mode === "company"
+              {tr(mode === "company"
                 ? link
                   ? "Edit Company"
                   : "Create Company"
@@ -746,18 +720,17 @@ export function Workspace({
                   ? "Edit Lead"
                   : draft
                     ? "Review Lead"
-                    : "Create Lead"}
+                    : "Create Lead")}
             </h2>
-            <p>Fictional data only. Review before saving in this browser.</p>
+            <p>{tr("Fictional data only. Review before saving in this browser.")}</p>
             <fieldset disabled={busy} className="entry">
               {mode !== "company" && (
                 <label>
-                  Company
-                  <select
+                  {tr("Company")} <select
                     value={link}
                     onChange={(e) => setLink(e.target.value)}
                   >
-                    <option value="">New company</option>
+                    <option value="">{tr("New company")}</option>
                     {data.customers.map((c) => (
                       <option key={c.customer_id} value={c.customer_id}>
                         {c.company_name} · {c.contact_name}
@@ -772,8 +745,7 @@ export function Workspace({
               {mode !== "company" && (
                 <>
                   <label>
-                    Project type
-                    <input
+                    {tr("Project type")} <input
                       name="project_type"
                       required
                       pattern=".*\S.*"
@@ -782,15 +754,14 @@ export function Workspace({
                     />
                   </label>
                   <label className="wide">
-                    Project summary
-                    <textarea
+                    {tr("Project summary")} <textarea
                       name="project_summary"
                       required
                       maxLength={5000}
                       rows={3}
                       onChange={(e) =>
                         e.target.setCustomValidity(
-                          e.target.value.trim() ? "" : "Enter a summary",
+                          e.target.value.trim() ? "" : tr("Enter a summary"),
                         )
                       }
                       defaultValue={
@@ -799,28 +770,25 @@ export function Workspace({
                     />
                   </label>
                   <label>
-                    Priority
-                    <select
+                    {tr("Priority")} <select
                       name="priority"
                       defaultValue={
                         current?.priority ?? draft?.priority ?? "medium"
                       }
                     >
-                      {options(priorities)}
+                      {options(tr,priorities)}
                     </select>
                   </label>
                   <label>
-                    Status
-                    <select
+                    {tr("Status")} <select
                       name="status"
                       defaultValue={current?.status ?? "New"}
                     >
-                      {options(stages)}
+                      {options(tr,stages)}
                     </select>
                   </label>
                   <label>
-                    Estimated value
-                    <input
+                    {tr("Estimated value")} <input
                       name="estimated_value"
                       type="number"
                       min="0"
@@ -831,8 +799,7 @@ export function Workspace({
                     />
                   </label>
                   <label>
-                    Currency
-                    <input
+                    {tr("Currency")} <input
                       name="currency"
                       required
                       pattern="[a-zA-Z]{3}"
@@ -841,16 +808,14 @@ export function Workspace({
                     />
                   </label>
                   <label>
-                    Assigned to
-                    <input
+                    {tr("Assigned to")} <input
                       name="assigned_to"
                       maxLength={100}
                       defaultValue={current?.assigned_to}
                     />
                   </label>
                   <label>
-                    Next follow-up
-                    <input
+                    {tr("Next follow-up")} <input
                       type="date"
                       name="next_follow_up"
                       defaultValue={current?.next_follow_up}
@@ -860,17 +825,16 @@ export function Workspace({
               )}
               <div className="wide tools">
                 <button type="button" onClick={() => setMode(null)}>
-                  Cancel
-                </button>
+                  {tr("Cancel")} </button>
                 <button className="primary">
-                  {mode === "company"
+                  {tr(mode === "company"
                     ? "Save Company"
                     : current
                       ? "Save Changes"
-                      : "Save Lead"}
+                      : "Save Lead")}
                 </button>
               </div>
-              {error && <p role="alert">{error}</p>}
+              {error && <p role="alert">{tr(error)}</p>}
             </fieldset>
           </form>
         </dialog>

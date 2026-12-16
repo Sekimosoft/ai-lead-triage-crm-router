@@ -1,5 +1,6 @@
 "use client";
 
+import {useCopy} from "@/lib/workspace-ja";
 import { useState } from "react";
 import { Workspace } from "./Workspace";
 import { InquiryForm } from "@/components/InquiryForm";
@@ -11,6 +12,7 @@ import type { AnalyzeResponse } from "@/types";
 import { colors, layout } from "@/lib/theme";
 
 export function HomePage() {
+  const tr=useCopy();
   const { locale } = useLocale();
   const t = getMessages(locale);
   const [response, setResponse] = useState<AnalyzeResponse | null>(null);
@@ -48,7 +50,7 @@ export function HomePage() {
           <p
             style={{ color: colors.danger, marginTop: "1rem", marginBottom: 0 }}
           >
-            {error}
+            {tr(error)}
           </p>
         )}
       </section>
@@ -92,7 +94,7 @@ export function HomePage() {
               fontSize: "clamp(1.75rem, 4vw, 2.25rem)",
             }}
           >
-            {locale === "en" ? "AI Lead Triage & CRM" : t.title}
+            {tr(locale === "en" ? "AI Lead Triage & CRM" : t.title)}
           </h1>
           <p
             style={{
@@ -102,12 +104,12 @@ export function HomePage() {
               lineHeight: 1.6,
             }}
           >
-            {locale === "en"
+            {tr(locale === "en"
               ? "Review inquiries, manage opportunities and plan your next follow-up."
-              : t.description}
+              : t.description)}
           </p>
         </header>
-        {locale === "en" ? (
+        {(
           <Workspace
             response={response}
             reset={() => {
@@ -118,19 +120,16 @@ export function HomePage() {
           >
             {analysis}
           </Workspace>
-        ) : (
-          analysis
         )}
-        {locale === "en" && (
-          <nav className="demoLinks" aria-label="Project resources">
-            <span>Technology Stack · Next.js, TypeScript, Python, FastAPI</span>
+        {(
+          <nav className="demoLinks" aria-label={tr("Project resources")}>
+            <span>{tr("Technology Stack · Next.js, TypeScript, Python, FastAPI")}</span>
             <a href="https://github.com/Sekimosoft/ai-lead-triage-crm-router">
               GitHub
             </a>
-            <a href="https://sekimosoft.com/">Back to Sekimosoft</a>
-            <a href="https://sekimosoft.com/contact/project">
-              Discuss Your Project
-            </a>
+            <a href={locale==="ja"?"https://sekimosoft.com/ja":"https://sekimosoft.com/"}>{tr("Back to Sekimosoft")}</a>
+            <a href={locale==="ja"?"https://sekimosoft.com/ja/contact/project":"https://sekimosoft.com/contact/project"}>
+              {tr("Discuss Your Project")} </a>
           </nav>
         )}
         <footer
