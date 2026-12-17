@@ -1,5 +1,6 @@
 "use client";
 
+import { PilotInvite } from "@/components/PilotInvite";
 import {useCopy} from "@/lib/workspace-ja";
 import { useState } from "react";
 import { Workspace } from "./Workspace";
@@ -132,6 +133,7 @@ export function HomePage() {
               {tr("Discuss Your Project")} </a>
           </nav>
         )}
+        <PilotInvite />
         <footer
           style={{
             marginTop: "2.5rem",
